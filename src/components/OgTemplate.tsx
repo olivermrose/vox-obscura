@@ -28,8 +28,8 @@ export default function OgTemplate(props: Props) {
 				{background}
 
 				<div
-					tw="flex h-full flex-col justify-center px-16 text-white"
-					style={{ fontFamily: "Inter" }}
+					tw="relative flex h-full flex-col justify-center px-16 text-white"
+					style={{ fontFamily: "'Inter'" }}
 				>
 					<h1 tw="mb-0 text-7xl font-black">{word.name}</h1>
 
@@ -45,17 +45,20 @@ export default function OgTemplate(props: Props) {
 		<>
 			{background}
 
-			<div tw="flex size-full items-center justify-center text-white">
+			<div tw="relative flex size-full items-center justify-center text-white">
 				<div tw="flex flex-col px-16">
-					<span tw="text-4xl" style={{ fontFamily: "Playfair" }}>
+					<span tw="text-4xl" style={{ fontFamily: "'Playfair Display'" }}>
 						{romanNumerals[chapter.id]}
 					</span>
 
-					<h1 tw="my-3 text-8xl font-black mb-0" style={{ fontFamily: "Inter" }}>
+					<h1
+						tw="my-3 text-8xl font-black mb-0"
+						style={{ fontFamily: "'Inter'" }}
+					>
 						{chapter.name.toUpperCase()}
 					</h1>
 
-					<p tw="text-3xl leading-none mb-0" style={{ fontFamily: "Inter" }}>
+					<p tw="text-3xl leading-none mb-0" style={{ fontFamily: "'Inter'" }}>
 						{chapter.description}
 					</p>
 				</div>

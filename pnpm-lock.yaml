@@ -17,12 +17,6 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      '@takumi-rs/image-response':
-        specifier: ^2.23.2
-        version: 2.23.2(csstype@3.2.4)(react@19.3.1)
-      '@takumi-rs/wasm':
-        specifier: ^2.23.2
-        version: 2.23.2(csstype@3.2.4)(react@19.3.1)
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -47,6 +41,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      takumi-js:
+        specifier: ^2.23.2
+        version: 2.23.2(csstype@3.2.4)(react@19.3.1)
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -1546,10 +1543,6 @@ packages:
         optional: true
       react:
         optional: true
-
-  '@takumi-rs/image-response@2.23.2':
-    resolution: {integrity: sha512-nBqTau6GxdZyck/g5juTVV3duWwK3F8bLPz0NHVNRksi/Sc6vVkmlfXovN5+IhmJ78s7olfJxDeednYjuv9xMQ==}
-    engines: {node: '>=20.19'}
 
   '@takumi-rs/wasm@2.23.2':
     resolution: {integrity: sha512-xp/9eV3DUcVkX/ajA/N6Wx5MxJYP/qqN5KQSh2ieQ9FRDV/G+jOQytNd0qZvQo2hPwIqgdL8c1py8KtK/cyeLA==}
@@ -5048,14 +5041,6 @@ snapshots:
   '@takumi-rs/helpers@2.23.2(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
-
-  '@takumi-rs/image-response@2.23.2(csstype@3.2.4)(react@19.3.1)':
-    dependencies:
-      takumi-js: 2.23.2(csstype@3.2.4)(react@19.3.1)
-    transitivePeerDependencies:
-      - csstype
-      - preact
-      - react
 
   '@takumi-rs/wasm@2.23.2(csstype@3.2.4)(react@19.3.1)':
     dependencies:

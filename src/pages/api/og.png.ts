@@ -1,31 +1,8 @@
 import type { APIRoute } from "astro";
-import { Buffer } from "node:buffer";
-import { ImageResponse } from "@takumi-rs/image-response/wasm";
-import module from "@takumi-rs/wasm/takumi_wasm_bg.wasm";
-import Inter400 from "../../assets/InterDisplay-400.ttf";
-import Inter900 from "../../assets/InterDisplay-900.ttf";
-import Playfair600 from "../../assets/PlayfairDisplay-600.ttf";
+import { ImageResponse } from "takumi-js/response";
 import OgTemplate from "../../components/OgTemplate.jsx";
 
 export const prerender = false;
-
-const fonts = [
-	{
-		name: "Inter",
-		data: Buffer.from(Inter400),
-		weight: 400,
-	},
-	{
-		name: "Inter",
-		data: Buffer.from(Inter900),
-		weight: 900,
-	},
-	{
-		name: "Playfair",
-		data: Buffer.from(Playfair600),
-		weight: 600,
-	},
-];
 
 export const GET: APIRoute = async ({ url }) => {
 	const chapter = url.searchParams.get("chapter");
@@ -38,10 +15,12 @@ export const GET: APIRoute = async ({ url }) => {
 	const node = OgTemplate({ chapter, word });
 
 	return new ImageResponse(node, {
-		module,
 		width: 1200,
 		height: 630,
-		fonts,
+		fonts: [
+			"https://cdn.jsdelivr.net/npm/@fontsource-variable/playfair-display@5.3.1/files/playfair-display-latin-wght-normal.woff2",
+			"https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/files/inter-latin-wght-normal.woff2",
+		],
 		format: "webp",
 		headers: {
 			"Cache-Control": import.meta.env.DEV
