@@ -4,7 +4,7 @@ interface ImportMetaEnv {
 	readonly PUBLIC_BASE_URL: string;
 }
 
-namespace React {
+declare namespace React {
 	interface HTMLAttributes<T> extends AriaAttributes, DOMAttributes<T> {
 		tw?: string;
 	}
