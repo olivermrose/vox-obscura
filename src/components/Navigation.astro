@@ -9,18 +9,20 @@ export interface Props {
 const { current } = Astro.props;
 ---
 
-<nav class="fixed top-0 left-1/2 z-50 -translate-x-1/2 p-4">
-	<div class="mx-auto mb-1 flex max-w-max gap-x-2 font-serif text-neutral-500">
-		<a title="Home" href="/">home</a>
-		&mdash;
+<nav
+	class="nav-veil fixed inset-x-0 top-0 z-50 flex items-baseline justify-between px-5 pt-5 pb-24 md:px-10 md:pt-7"
+>
+	<div class="mono-tag flex gap-x-2 text-ash">
+		<a href="/">home</a>
+		<span aria-hidden="true">&mdash;</span>
 		<a href="/all" aria-current={current === "index" && "page"}>index</a>
-		&mdash;
+		<span aria-hidden="true">&mdash;</span>
 		<a href="/about" aria-current={current === "about" && "page"}>about</a>
 	</div>
 
-	<ol class="flex gap-x-6 font-serif text-neutral-500">
+	<ol class="flex gap-x-4 text-lg md:gap-x-6">
 		{
-			Object.values(chapters).map((chapter, i) => (
+			chapters.map((chapter, i) => (
 				<li>
 					<a
 						title={chapter.name}
@@ -34,3 +36,24 @@ const { current } = Astro.props;
 		}
 	</ol>
 </nav>
+
+<style>
+	/* Dense only behind the label line, then an eased falloff so no edge shows over the shader. */
+	.nav-veil {
+		background: linear-gradient(
+			to bottom,
+			rgb(5 5 5 / 0.94) 0%,
+			rgb(5 5 5 / 0.86) 28%,
+			rgb(5 5 5 / 0.62) 45%,
+			rgb(5 5 5 / 0.36) 62%,
+			rgb(5 5 5 / 0.16) 78%,
+			rgb(5 5 5 / 0.05) 90%,
+			transparent 100%
+		);
+		pointer-events: none;
+	}
+
+	.nav-veil > * {
+		pointer-events: auto;
+	}
+</style>

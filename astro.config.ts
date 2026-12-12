@@ -7,9 +7,11 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.fontsource(),
-			name: "Inter",
-			cssVariable: "--font-inter",
-			weights: ["100 900"],
+			name: "IM Fell English",
+			cssVariable: "--font-fell",
+			weights: [400],
+			styles: ["normal", "italic"],
+			fallbacks: ["Georgia", "serif"],
 		},
 		{
 			provider: fontProviders.fontsource(),

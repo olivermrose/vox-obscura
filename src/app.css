@@ -1,26 +1,76 @@
 @import "tailwindcss";
-@plugin "@tailwindcss/typography";
 
 @theme inline {
-	--font-sans: var(--font-inter);
+	--font-serif: var(--font-fell);
+	--font-sans: var(--font-fell);
 	--font-mono: var(--font-jetbrains-mono);
 }
 
+@theme {
+	--color-bone: #f2efe9;
+	--color-ash: #8f8b85;
+	--color-shroud: #050505;
+	--color-signal: #1d917f;
+
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-in-out-expo: cubic-bezier(0.7, 0, 0.3, 1);
+}
+
 @layer base {
+	html {
+		color-scheme: dark;
+		scrollbar-color: --alpha(var(--color-bone) / 25%) transparent;
+	}
+
+	body {
+		font-feature-settings: "liga", "dlig";
+		text-rendering: optimizeLegibility;
+	}
+
+	::selection {
+		background: --alpha(var(--color-signal) / 70%);
+		color: var(--color-bone);
+	}
+
+	:focus-visible {
+		outline: 1px solid var(--color-bone);
+		outline-offset: 4px;
+	}
+
 	a,
 	.link {
-		color: var(--color-neutral-500);
-		transition: color 150ms ease;
+		color: var(--color-ash);
+		transition: color 200ms var(--ease-out-expo);
 
 		&:hover,
+		&:focus-visible,
 		&[aria-current="page"] {
-			color: #fff;
+			color: var(--color-bone);
 		}
+	}
+
+	em,
+	i,
+	dfn {
+		font-style: italic;
 	}
 }
 
 @layer components {
-	.prose h1 {
-		font-weight: 700;
+	.mono-tag {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+/*
+ * Tune-in targets start hidden only when JS is running and motion is allowed,
+ * so a failed script or reduced motion always leaves the text readable.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	html.js [data-tune]:not([data-tuned]) {
+		opacity: 0;
 	}
 }

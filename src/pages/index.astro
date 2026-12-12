@@ -1,7 +1,10 @@
 ---
-import RowLink from "../components/RowLink.astro";
-import chapters from "../data/chapters.json";
 import Layout from "../layouts/Layout.astro";
+import { dictionary } from "../lib/dictionary";
+import { romanNumerals } from "../lib/util";
+
+const chapters = Object.values(dictionary.chapters).sort((a, b) => a.id - b.id);
+const paths = dictionary.words.map((word) => `/${word.chapter}/${word.slug}`);
 ---
 
 <Layout
@@ -12,72 +15,106 @@ import Layout from "../layouts/Layout.astro";
 		path: "/",
 	}}
 >
-	<nav class="relative h-svh w-full md:w-1/2 xl:w-1/3">
-		<div class="grid size-full">
-			{
-				chapters.map((chapter, i) => (
-					<RowLink
-						order={i + 1}
-						slug={chapter.slug}
-						name={chapter.name}
-						description={chapter.description}
-					/>
-				))
-			}
+	<span class="top-1/2 text-bone/60 mono-tag fixed left-3 hidden -translate-y-1/2 rotate-180 [writing-mode:vertical-lr] md:block">
+		the dictionary of obscure sorrows
+	</span>
 
-			<RowLink class="md:hidden" slug="about" name="About" />
-			<RowLink class="md:hidden" slug="index" name="Index" />
-		</div>
-	</nav>
+	<span class="top-1/2 text-bone/60 mono-tag fixed right-3 hidden -translate-y-1/2 [writing-mode:vertical-rl] md:block">
+		Vox Obscura
+	</span>
 
-	<nav
-		class="nav-extra absolute right-6 bottom-4 hidden gap-x-2 overflow-hidden md:flex"
-	>
-		<div class="overflow-hidden">
-			<a class="font-mono" href="/about">about</a>
-		</div>
+	<div class="flex-col px-5 pt-6 pb-6 min-h-svh flex md:px-12 md:pt-8">
+		<header class="justify-between flex items-baseline">
+			<h1 class="text-2xl italic md:text-3xl" data-tune="scramble" data-tune-on="load">
+				Vox Obscura
+			</h1>
+		</header>
 
-		<div class="overflow-hidden">
-			<span class="text-neutral-500">&mdash;</span>
-		</div>
+		<nav class="my-auto py-10 chapters" aria-label="Chapters">
+			<ol>
+				{chapters.map((chapter, i) => (
+					<li class="chapter relative">
+						<span class="top-0 h-px bg-bone/20 rule absolute inset-x-0 origin-left" />
 
-		<div class="overflow-hidden">
-			<a class="font-mono" href="/all">index</a>
-		</div>
-	</nav>
+						<a
+							class="grid grid-cols-[2.5rem_1fr] gap-x-2 py-3 group items-baseline md:grid-cols-[4.5rem_1fr] md:gap-x-6 md:py-4"
+							href={`/${chapter.slug}`}
+						>
+							<span class="text-ash mono-tag transition-colors group-hover:text-bone">
+								&lbrace;{romanNumerals[i]}&rbrace;
+							</span>
+
+							<span
+								class:list={[
+									"name block text-[clamp(2rem,4.8vw,4.75rem)] leading-[0.95] tracking-[-0.02em] text-bone transition-[color,translate] duration-500 ease-out-expo md:group-hover:translate-x-3",
+									i % 2 === 1 && "italic",
+								]}
+								data-tune="scramble"
+								data-tune-on="load"
+								data-tune-delay={0.5 + i * 0.12}
+							>
+								{chapter.name}
+							</span>
+
+							<span class="col-start-2 pt-1 text-base text-ash block italic transition-colors duration-500 group-hover:text-bone md:absolute md:top-1/2 md:right-0 md:max-w-[20rem] md:-translate-y-1/2 md:pt-0 md:text-right md:text-lg md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
+								{chapter.description}
+							</span>
+						</a>
+					</li>
+				))}
+			</ol>
+		</nav>
+
+		<footer class="gap-x-4 justify-between text-ash mono-tag flex items-baseline">
+			<div class="gap-x-2 flex">
+				<a href="/about">about</a>
+				<span aria-hidden="true">&mdash;</span>
+				<a href="/all">index</a>
+			</div>
+
+			<a href="/all" data-wander data-paths={JSON.stringify(paths)}>
+				[ random word ]&gt;
+			</a>
+		</footer>
+	</div>
 </Layout>
 
 <script>
 	import { animate, stagger } from "motion";
+	import { prefersReducedMotion } from "../lib/tune";
 	import { expoInOut } from "../lib/util";
 
 	document.addEventListener("astro:page-load", () => {
-		animate([
-			[
-				".row",
+		const wander = document.querySelector<HTMLAnchorElement>("[data-wander]");
+		if (!wander) return;
+
+		const paths: string[] = JSON.parse(wander.dataset.paths ?? "[]");
+
+		const reroll = () => {
+			wander.href = paths[Math.floor(Math.random() * paths.length)] ?? "/all";
+		};
+
+		reroll();
+		wander.addEventListener("pointerenter", reroll);
+
+		if (!prefersReducedMotion()) {
+			animate(
+				".chapter .rule",
 				{ scaleX: [0, 1] },
-				{ delay: stagger(0.1), duration: 1.5, ease: expoInOut },
-			],
-			[
-				".item",
-				{ opacity: [0, 1], y: [-24, 0] },
-				{ delay: stagger(0.15), duration: 1, at: 1.25 },
-			],
-			[
-				".nav-extra > *",
-				{ y: [24, 0] },
-				{ delay: stagger(0.1), duration: 0.75, at: "-1" },
-			],
-		]);
+				{ delay: stagger(0.1, { startDelay: 0.3 }), duration: 1.5, ease: expoInOut },
+			);
+		}
 	});
 </script>
 
-<style is:global>
-	.row {
-		transform: scaleX(0);
+<style>
+	@media (hover: hover) and (width >= 768px) {
+		.chapters:has(a:hover) .name {
+			color: var(--color-ash);
+		}
 
-		&:not(:last-child) {
-			border-bottom: 1px solid --alpha(var(--color-neutral-700) / 70%);
+		.chapters a:hover .name {
+			color: var(--color-bone);
 		}
 	}
 </style>

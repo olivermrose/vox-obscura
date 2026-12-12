@@ -8,28 +8,33 @@ const { slug } = Astro.props;
 
 <audio id="voiceover" src={`/audio/${slug}.mp3`}></audio>
 
-<div class="flex w-full items-center py-4 font-mono text-sm text-neutral-500">
+<div class="mono-tag mt-10 flex w-full items-center text-ash">
 	<button
 		id="state"
-		class="link group mr-4 size-8 hover:cursor-pointer"
+		class="link group mr-4 flex size-11 shrink-0 items-center justify-center rounded-full border border-bone/25 transition-colors hover:cursor-pointer hover:border-bone/70"
 		type="button"
 		data-state="paused"
+		aria-label="Play the voiceover"
 	>
-		<svg class="hidden group-data-[state=paused]:block" viewBox="0 0 24 24">
+		<svg class="hidden size-4 group-data-[state=paused]:block" viewBox="0 0 24 24" aria-hidden="true">
 			<path fill="currentColor" d="M8 19V5l11 7z"></path>
 		</svg>
 
-		<svg class="group-data-[state=paused]:hidden" viewBox="0 0 24 24">
+		<svg class="size-4 group-data-[state=paused]:hidden" viewBox="0 0 24 24" aria-hidden="true">
 			<path fill="currentColor" d="M14 19V5h4v14zm-8 0V5h4v14z"></path>
 		</svg>
 	</button>
 
-	<span id="current-time">0:00</span>
+	<span id="current-time" class="tabular-nums">0:00</span>
 
-	<progress class="mx-3.5 h-1 w-full appearance-none hover:cursor-pointer" value="0">
+	<progress
+		class="mx-4 h-px w-full appearance-none hover:cursor-pointer"
+		value="0"
+		aria-label="Voiceover position"
+	>
 	</progress>
 
-	<span id="duration"></span>
+	<span id="duration" class="tabular-nums"></span>
 </div>
 
 <script>
@@ -71,27 +76,33 @@ const { slug } = Astro.props;
 		stateBtn.addEventListener("click", () => {
 			if (stateBtn.dataset.state === "paused") {
 				stateBtn.dataset.state = "playing";
+				stateBtn.setAttribute("aria-label", "Pause the voiceover");
 				voiceover.play();
 			} else {
 				stateBtn.dataset.state = "paused";
+				stateBtn.setAttribute("aria-label", "Play the voiceover");
 				voiceover.pause();
 			}
 		});
 
+		voiceover.addEventListener("ended", () => {
+			stateBtn.dataset.state = "paused";
+			stateBtn.setAttribute("aria-label", "Play the voiceover");
+		});
+
 		progress.addEventListener("click", (event) => {
-			voiceover.currentTime =
-				((event.pageX -
-					progress.offsetLeft -
-					(progress.offsetParent as HTMLElement).offsetLeft) /
-					progress.offsetWidth) *
-				voiceover.duration;
+			const rect = progress.getBoundingClientRect();
+			voiceover.currentTime = ((event.clientX - rect.left) / rect.width) * voiceover.duration;
 		});
 	});
 </script>
 
 <style>
 	progress {
-		background: hsl(0 0% 100% / 10%);
+		background: color-mix(in srgb, var(--color-bone) 18%, transparent);
+		/* A taller hit area than the 1px line it draws. */
+		padding-block: 10px;
+		background-clip: content-box;
 	}
 
 	progress::-webkit-progress-bar {
@@ -99,11 +110,11 @@ const { slug } = Astro.props;
 	}
 
 	progress::-webkit-progress-value {
-		background: hsl(0 0% 100% / 70%);
+		background: var(--color-bone);
 	}
 
 	/* need to explicity select FF because it falls back to green */
 	progress::-moz-progress-bar {
-		background: hsl(0 0% 100% / 70%);
+		background: var(--color-bone);
 	}
 </style>

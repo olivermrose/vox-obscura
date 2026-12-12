@@ -1,11 +1,62 @@
 ---
 import Navigation from "../components/Navigation.astro";
-import { Content } from "../data/about.md";
 import Layout from "../layouts/Layout.astro";
+import { dictionary } from "../lib/dictionary";
+import { romanNumerals } from "../lib/util";
+
+/*
+ * John Koenig's introduction, verbatim and in order. Only the staging is ours:
+ * some sentences are lifted to display scale where they already stand.
+ */
+
+const feelings = [
+	{
+		slug: "kenopsia",
+		definition:
+			"the atmosphere of a place that is usually bustling with people but is now abandoned and quiet.",
+	},
+	{ slug: "des-vu", definition: "the awareness that this moment will become a memory." },
+	{
+		slug: "nodus-tollens",
+		definition: "the feeling that the plot of your life doesn't make sense to you anymore.",
+	},
+	{
+		slug: "enouement",
+		definition:
+			"the bittersweetness of having arrived here in the future, seeing how things turn out, but unable to tell your past self.",
+	},
+	{
+		slug: "onism",
+		definition:
+			"the frustration of being stuck in just one body, that inhabits only one place at a time.",
+	},
+	{
+		slug: "sonder",
+		definition:
+			"the realization that each random passerby is the main character of their own story, in which you are just an extra in the background.",
+	},
+].map((feeling) => ({ ...feeling, word: dictionary.get(feeling.slug) }));
+
+const themes = [
+	"the outer world",
+	"the inner self",
+	"the people you know",
+	"the people you don't know",
+	"the passage of time",
+	"the search for meaning",
+];
+
+const chapters = Object.values(dictionary.chapters).sort((a, b) => a.id - b.id);
+
+const prose =
+	"max-w-[27em] text-[1.1875rem] leading-[1.6] text-bone/90 text-pretty md:text-[1.375rem]";
+const display =
+	"text-[clamp(2.25rem,5.4vw,5.25rem)] leading-[1.02] tracking-[-0.02em] text-balance";
 ---
 
 <Layout
 	title="About"
+	shroud={0.45}
 	seo={{
 		description:
 			'Vox Obscura (Latin for "dark voice") is a web version of The Dictionary of Obscure Sorrows by John Koenig.',
@@ -14,11 +65,345 @@ import Layout from "../layouts/Layout.astro";
 >
 	<Navigation current="about" />
 
-	<div class="mt-32 mb-20 flex items-center justify-center px-6">
-		<article
-			class="prose prose-neutral prose-invert max-w-5xl [&_a]:decoration-neutral-500 [&_a]:underline-offset-2 [&_a]:hover:decoration-neutral-300"
-		>
-			<Content />
-		</article>
+	<span class="mono-tag pointer-events-none fixed top-1/2 left-3 hidden -translate-y-1/2 rotate-180 text-bone/60 [writing-mode:vertical-lr] md:block">
+		the dictionary of obscure sorrows
+	</span>
+
+	<span class="mono-tag pointer-events-none fixed top-1/2 right-3 hidden -translate-y-1/2 text-bone/60 [writing-mode:vertical-rl] md:block">
+		Vox Obscura
+	</span>
+
+	<div class="overflow-x-clip px-5 md:px-10">
+		<!-- I. Tuning in -->
+		<section class="relative flex min-h-svh flex-col justify-end pt-28 pb-8 md:pb-10">
+			<h1
+				class="text-[clamp(4.25rem,20.5vw,22rem)] leading-[0.82] whitespace-nowrap tracking-[-0.035em] md:-ml-[0.04em]"
+				data-tune="scramble"
+				data-tune-on="load"
+				data-tune-duration="2.4"
+			>
+				Vox <i>Obscura</i>
+			</h1>
+
+			<div class="mt-10 grid gap-y-8 md:mt-14 md:grid-cols-12 md:items-end">
+				<p class="mono-tag text-ash md:col-span-4">
+					<span class="block">scroll ]&gt;</span>
+				</p>
+
+				<p
+					class="max-w-[24ch] text-[clamp(1.5rem,2.4vw,2.25rem)] leading-[1.2] md:col-span-7 md:col-start-6"
+					data-tune="focus"
+					data-tune-on="load"
+					data-tune-delay="1.6"
+				>
+					<i>Vox Obscura</i> is a web version of{" "}
+					<a
+						class="text-bone underline decoration-bone/30 decoration-1 underline-offset-2 transition-[text-decoration-color] hover:decoration-bone"
+						href="https://www.dictionaryofobscuresorrows.com/"
+					>
+						<i>The Dictionary of Obscure Sorrows</i>
+					</a>{" "}
+					by John Koenig.
+				</p>
+			</div>
+		</section>
+
+		<div class="h-px origin-left bg-bone/20" role="separator" data-tune="fade"></div>
+
+		<!-- II. The premise -->
+		<section class="py-[18svh]">
+			<p class={`${display} max-w-[22ch]`} data-tune="focus">
+				<i>The Dictionary of Obscure Sorrows</i> is a compendium of new words for emotions.
+			</p>
+
+			<p class={`${prose} mt-12 md:mt-16 md:ml-[33%]`} data-tune="fade">
+				Its mission is to shine a light on the fundamental strangeness of being a human
+				being&mdash;all the aches, demons, vibes, joys, and urges that are humming in the
+				background of everyday life:
+			</p>
+		</section>
+
+		<!-- III. Six feelings, each resolving out of the noise -->
+		<ol class="feelings">
+			{feelings.map((feeling, i) => (
+				<li
+					class:list={[
+						"feeling flex min-h-[72svh] flex-col justify-center py-16",
+						i % 2 === 1 && "items-end text-right",
+					]}
+				>
+					<a
+						class="drift block text-[clamp(3.75rem,13.5vw,13rem)] leading-[0.86] tracking-[-0.03em] whitespace-nowrap text-bone"
+						href={`/${feeling.word.chapter}/${feeling.word.slug}`}
+					>
+						<b class="font-normal" data-tune="scramble" data-tune-duration="1.4">
+							{feeling.word.name}
+						</b>
+						<span class="text-ash" aria-hidden="true">
+							:
+						</span>
+					</a>
+
+					<p
+						class="mt-6 max-w-[30ch] text-[clamp(1.25rem,2vw,1.875rem)] leading-[1.3] text-bone/90 italic md:mt-8"
+						data-tune="focus"
+						data-tune-delay="0.5"
+					>
+						{feeling.definition}
+					</p>
+
+					<span class="mono-tag mt-5 text-ash">
+						&lbrace; {String(i + 1).padStart(2, "0")} / 06 &rbrace;
+					</span>
+				</li>
+			))}
+		</ol>
+
+		<!-- IV. Recognition -->
+		<section class="grid gap-y-12 py-[16svh] md:grid-cols-12 md:gap-y-16">
+			<p class={`${display} md:col-span-10`} data-tune="focus">
+				It's a calming thing, to learn there's a word for something you've felt all your
+				life but didn't know was shared by anyone else.
+			</p>
+
+			<p class={`${prose} md:col-span-6 md:col-start-7`} data-tune="fade">
+				It's even oddly empowering&mdash;to be reminded that you're not alone, you're not
+				crazy, you're just an ordinary human being trying to make your way through a bizarre
+				set of circumstances.
+			</p>
+
+			<p class={`${prose} md:col-span-6 md:col-start-2`} data-tune="fade">
+				That's how the idea for this book was born, in that jolt of recognition you feel
+				when learning certain words for emotions, especially in languages other than
+				English:
+				<i>hygge</i>, <i>saudade</i>, <i>duende</i>, <i>ubuntu</i>, <i>schadenfreude</i>.
+				Some of these terms might well be untranslatable, but they still have the power to
+				make the inside of your head feel a little more familiar, at least for a moment or
+				two. It makes you wonder what else might be possible&mdash;what other morsels of
+				meaning could've been teased out of the static, if only someone had come along and
+				given them a name.
+			</p>
+
+			<p class={`${prose} md:col-span-6 md:col-start-7`} data-tune="fade">
+				Of course, we don't usually question why a language has words for some things and
+				not others. We don't really imagine we have much choice in the matter, because the
+				words we use to build our lives were mostly handed to us in the crib or picked up on
+				the playground. They function as a kind of psychological programming that helps
+				shape our relationships, our memory, even our perception of reality.
+			</p>
+		</section>
+
+		<!-- V. The limit -->
+		<section class="flex min-h-svh flex-col justify-center py-[12svh]">
+			<p class="mb-6 text-2xl text-bone/80 italic md:mb-8 md:text-3xl" data-tune="fade">
+				As Wittgenstein wrote:
+			</p>
+
+			<blockquote>
+				<p
+					class="text-[clamp(3rem,9.6vw,9.5rem)] leading-[0.9] tracking-[-0.03em] text-balance italic"
+					data-tune="focus"
+				>
+					The limits of my language are the limits of my world.
+				</p>
+			</blockquote>
+		</section>
+
+		<section class="grid gap-y-12 pb-[16svh] md:grid-cols-12 md:gap-y-16">
+			<p class={`${prose} md:col-span-6 md:col-start-2`} data-tune="fade">
+				But therein lies a problem. Language is so fundamental to our perception, we're
+				unable to perceive the flaws built into language itself. It would be difficult to
+				tell, for example, if our vocabulary had fallen badly out of date, and no longer
+				described the world in which we live. We would feel only a strange hallowness in our
+				conversations, never really sure if we're being understood.
+			</p>
+
+			<p class={`${prose} md:col-span-6 md:col-start-7`} data-tune="fade">
+				The dictionary evolves over time, of course. New words are coined as needed,
+				emerging one by one from the test lab of our conversations. But that process carries
+				a certain bias, only giving names to concepts that are simple, tangible, communal,
+				and easy to talk about.
+			</p>
+		</section>
+
+		<!-- VI. The blind spot -->
+		<section class="py-[14svh]">
+			<p
+				class="text-[clamp(3rem,10vw,10rem)] leading-[0.9] tracking-[-0.03em]"
+				data-tune="focus"
+			>
+				Emotions are none of these.
+			</p>
+
+			<p class={`${prose} mt-14 md:mt-20 md:ml-[42%]`} data-tune="fade">
+				As a result, there's a huge blind spot in the language of emotion, vast holes in the
+				lexicon that we don't even know we're missing. We have thousands of words for
+				different types of finches and schooners and historical undergarments, but only a
+				rudimentary vocabulary to capture the delectable subtleties of the human experience.
+			</p>
+		</section>
+
+		<section class="grid gap-y-12 py-[14svh] md:grid-cols-12 md:gap-y-16">
+			<p class={`${display} md:col-span-9 md:col-start-4 md:text-right`} data-tune="focus">
+				Words will never do us justice. But we have to try anyway.
+			</p>
+
+			<p class={`${prose} md:col-span-6 md:col-start-2`} data-tune="fade">
+				Luckily, the palette of language is infinitely expandable. If we wanted to, we could
+				build a new linguistic framework to fill in the gaps, this time rooted in our common
+				humanity, our shared vulnerability, and our complexity as individuals&mdash;a
+				perspective that simply wasn't there when most of our dictionaries were written. We
+				could catalog even the faintest quirks of the human condition, even things that were
+				only ever felt by one person&mdash;though it is the working hypothesis of this book
+				that none of us its truly alone in how we feel.
+			</p>
+		</section>
+
+		<!-- VII. The claim -->
+		<section class="flex min-h-svh flex-col justify-center gap-y-4 py-[12svh] md:gap-y-6">
+			<p
+				class="text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[1.1] text-bone/80"
+				data-tune="focus"
+			>
+				In language, all things are possible.
+			</p>
+			<p
+				class="text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[1.1] text-bone/80 md:ml-[16%]"
+				data-tune="focus"
+			>
+				Which means that no emotion is untranslatable.
+			</p>
+			<p
+				class="my-4 text-[clamp(3.25rem,11.5vw,11.5rem)] leading-[0.86] tracking-[-0.035em] text-balance italic md:my-8"
+				data-tune="focus"
+			>
+				No sorrow is too obscure to define.
+			</p>
+			<p
+				class="self-end text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[1.1] text-bone/80"
+				data-tune="focus"
+			>
+				We just have to do it.
+			</p>
+		</section>
+
+		<!-- VIII. Fullness -->
+		<section class="grid gap-y-12 py-[16svh] md:grid-cols-12 md:gap-y-16">
+			<p class={`${display} md:col-span-10`} data-tune="focus">
+				This is not a book about sadness&mdash;at least, not in the modern sense of the
+				word.
+			</p>
+
+			<p class={`${prose} md:col-span-6 md:col-start-6`} data-tune="fade">
+				The word <i>sadness</i> originally meant &ldquo;fullness,&rdquo; from the same Latin
+				root, <i>satis</i>, that also gave us <i>sated</i> and <i>satisfaction</i>. Not so
+				long ago, to be sad meant you were filled to the brim with some intensity of
+				experience. It wasn't just a malfunction in the joy machine. It was a state of
+				awareness&mdash;setting the focus to infinity and taking it all in, joy and grief
+				all at once. When we speak of sadness these days, most of the time what we really
+				mean is despair, which is literally defined as the absence of hope. But true sadness
+				is actually the opposite, an exuberant upwelling that reminds you how fleeting and
+				mysterious and open-ended life can be. That's why you'll find traces of the blues
+				all over the book, but you might find yourself feeling strangely joyful at the end
+				of it. And if you are lucky enough to feel sad, well, savor it while it
+				lasts&mdash;if only because it means that you care about something in this world
+				enough to let it under your skin.
+			</p>
+		</section>
+
+		<!-- IX. The six chapters -->
+		<section class="py-[14svh]">
+			<p class={display} data-tune="focus">
+				This is a dictionary&mdash;a poem about everything.
+			</p>
+
+			<p class={`${prose} mt-10 md:mt-14 md:ml-[33%]`} data-tune="fade">
+				It's divided into six chapters, with definitions grouped according to theme:
+			</p>
+
+			<ol class="mt-14 md:mt-20">
+				{chapters.map((chapter, i) => (
+					<li class="border-t border-bone/15 last:border-b">
+						<a
+							class="group grid grid-cols-[2.75rem_1fr] items-baseline gap-x-3 py-4 md:grid-cols-[5rem_1fr_auto] md:gap-x-6 md:py-5"
+							href={`/${chapter.slug}`}
+						>
+							<span class="mono-tag text-ash group-hover:text-bone">
+								&lbrace;{romanNumerals[i]}&rbrace;
+							</span>
+
+							<span
+								class="text-[clamp(1.875rem,4.6vw,4.5rem)] leading-none tracking-[-0.015em] text-bone transition-transform duration-500 ease-out-expo md:group-hover:translate-x-3"
+								data-tune="scramble"
+								data-tune-delay={i * 0.08}
+							>
+								{chapter.name}
+							</span>
+
+							<span class="col-start-2 pt-1 text-lg text-ash italic group-hover:text-bone md:col-start-3 md:pt-0 md:text-2xl">
+								<span class="mono-tag" aria-hidden="true">
+									:
+								</span>{" "}
+								{themes[i]}
+							</span>
+						</a>
+					</li>
+				))}
+			</ol>
+
+			<p class={`${prose} mt-14 md:mt-20 md:ml-[50%]`} data-tune="fade">
+				The definitions are arranged in no particular order, which seems fairly true to
+				life, given the way emotions tend to drift through your mind like the weather.
+			</p>
+		</section>
+
+		<!-- X. Close -->
+		<section class="flex min-h-svh flex-col justify-center pt-[10svh] pb-10">
+			<p
+				class="text-[clamp(3rem,10vw,10rem)] leading-[0.9] tracking-[-0.03em] text-balance"
+				data-tune="focus"
+			>
+				All words in this dictionary are new.
+			</p>
+
+			<p class={`${prose} mt-14 md:mt-20 md:ml-[42%]`} data-tune="fade">
+				Some were rescued from the trash heap and redefined, others were invented from whole
+				cloth, but most were stitched together from fragments of a hundred different
+				languages, both living and dead. These words were not necessarily intended to be
+				used in conversation, but to exist for their own sake. To give some semblance of
+				order to the wilderness inside your head, so you can settle it yourself on your own
+				terms, without feeling too lost&mdash;safe in the knowledge that we're all lost.
+			</p>
+
+			<nav
+				class="mt-auto pt-5 justify-between border-t border-bone/15 text-ash mono-tag flex"
+				aria-label="Leave the introduction"
+			>
+				<a href="/">&lt;[ home</a>
+				<a href={`/${chapters[0].slug}`}>begin with {romanNumerals[0]} ]&gt;</a>
+			</nav>
+		</section>
 	</div>
 </Layout>
+
+<script>
+	import { animate, scroll } from "motion";
+	import { prefersReducedMotion } from "../lib/tune";
+
+	document.addEventListener("astro:page-load", () => {
+		if (prefersReducedMotion()) return;
+
+		// The six names drift in from their outer edge as they pass, so they never clip.
+		document.querySelectorAll<HTMLElement>(".feeling").forEach((feeling, i) => {
+			const name = feeling.querySelector<HTMLElement>(".drift");
+			if (!name) return;
+
+			const sign = i % 2 === 0 ? 1 : -1;
+
+			scroll(animate(name, { x: [`${7 * sign}vw`, "0vw"] }, { ease: "linear" }), {
+				target: feeling,
+				offset: ["start end", "end start"],
+			});
+		});
+	});
+</script>

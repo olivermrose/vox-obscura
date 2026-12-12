@@ -17,39 +17,52 @@ const groups = dictionary.words
 	}, {});
 ---
 
-<Layout title="Index" seo={{ path: "/all" }}>
+<Layout title="Index" shroud={0.55} seo={{ path: "/all" }}>
 	<Navigation current="index" />
 
-	<div class="mt-32 mb-20 flex items-center justify-center">
-		<div class="columns-1 gap-x-40 space-y-12 md:columns-2 lg:columns-3">
-			{
-				Object.keys(groups)
-					.sort()
-					.map((group) => (
-						<div>
-							<ol class="relative inline-block space-y-2 font-mono">
-								<h2 class="pointer-events-none absolute -top-4 -left-4 text-5xl font-semibold text-neutral-500/30">
-									{group.toUpperCase()}
-								</h2>
+	<div class="px-5 pt-32 pb-24 md:px-10 md:pt-40">
+		<header class="mb-16 gap-x-6 justify-between flex items-end md:mb-24">
+			<h1
+				class="text-[clamp(3rem,9vw,8rem)] leading-[0.9] tracking-tight italic"
+				data-tune="scramble"
+				data-tune-on="load"
+			>
+				Index
+			</h1>
+		</header>
 
-								{groups[group]
-									.sort((a, b) => a.name.localeCompare(b.name))
-									.map((word) => (
-										<li>
-											<a
-												href={`/${word.chapter}/${word.slug}`}
-												title={`${
-													dictionary.chapters[word.chapter].name
-												}: ${word.name}`}
-											>
-												{word.name}
-											</a>
-										</li>
-									))}
-							</ol>
-						</div>
-					))
-			}
+		<div class="gap-x-16 columns-1 sm:columns-2 lg:columns-3 xl:columns-4">
+			{Object.keys(groups)
+				.sort()
+				.map((group) => (
+					<section
+						class="mb-14 break-inside-avoid"
+						aria-label={/\d/.test(group) ? "0 to 9" : group.toUpperCase()}
+					>
+						<h2 class="mb-3 gap-x-3 pb-2 border-b border-bone/15 flex items-baseline">
+							<span class="text-5xl leading-none italic">
+								{/\d/.test(group) ? "0–9" : group}
+							</span>
+							<span class="text-ash mono-tag">{groups[group].length}</span>
+						</h2>
+
+						<ol class="space-y-1.5">
+							{groups[group]
+								.sort((a, b) => a.name.localeCompare(b.name))
+								.map((word) => (
+									<li>
+										<a
+											class="text-lg"
+											href={`/${word.chapter}/${word.slug}`}
+											title={`${dictionary.chapters[word.chapter].name}: ${word.name}`}
+										>
+											{word.name}
+										</a>
+									</li>
+								))}
+						</ol>
+					</section>
+				))}
 		</div>
 	</div>
 </Layout>
