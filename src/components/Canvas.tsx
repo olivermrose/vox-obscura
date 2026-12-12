@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Renderer } from "../lib/renderer";
-import { fragment } from "../lib/shader";
+import fragmentSource from "../lib/shader.glsl?raw";
 
 export default function Canvas() {
 	const [mounted, setMounted] = useState(false);
@@ -16,7 +16,7 @@ export default function Canvas() {
 		const renderer = new Renderer({
 			container: containerRef.current,
 			canvas: canvasRef.current,
-			fragmentNode: fragment(),
+			fragmentSource,
 		});
 
 		return () => renderer.dispose();

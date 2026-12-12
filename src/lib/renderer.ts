@@ -1,142 +1,202 @@
-import type { Node } from "three/webgpu";
-import {
-	Material,
-	Mesh,
-	OrthographicCamera,
-	PlaneGeometry,
-	Scene,
-	SRGBColorSpace,
-	WebGLRenderer,
-} from "three";
-import { MeshBasicNodeMaterial, WebGPURenderer } from "three/webgpu";
+// A single triangle that covers the whole viewport, generated from the vertex
+// index so no vertex buffer is needed.
+const VERTEX_SOURCE = /* glsl */ `#version 300 es
+	void main() {
+		vec2 position = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+		gl_Position = vec4(position * 2.0 - 1.0, 0.0, 1.0);
+	}
+`;
 
 interface RendererInit {
 	container: HTMLElement;
 	canvas: HTMLCanvasElement;
-	fragmentNode: Node;
+	fragmentSource: string;
+
+	/**
+	 * Upper bound for the device pixel ratio. The shader is a soft gradient,
+	 * so rendering above 1x mostly multiplies fragment cost.
+	 */
+	maxPixelRatio?: number;
+}
+
+interface GLState {
+	gl: WebGL2RenderingContext;
+	program: WebGLProgram;
+	resolutionLocation: WebGLUniformLocation | null;
+	timeLocation: WebGLUniformLocation | null;
 }
 
 export class Renderer {
-	static readonly #MIN_FRAME_TIME = 16;
+	readonly #canvas: HTMLCanvasElement;
+	readonly #fragmentSource: string;
+	readonly #maxPixelRatio: number;
+	readonly #resizeObserver: ResizeObserver;
+	readonly #startTime = performance.now();
 
-	#renderer: WebGPURenderer | WebGLRenderer;
-	#camera: OrthographicCamera;
-	#scene: Scene;
-	#mesh: Mesh;
+	readonly #onContextLost = (event: Event): void => {
+		// Without preventDefault the browser never fires webglcontextrestored.
+		event.preventDefault();
 
-	#resizeObserver: ResizeObserver;
+		this.#stop();
+		this.#state = undefined;
+	};
 
-	#width = 0;
-	#height = 0;
-	#lastRenderTime = 0;
+	readonly #onContextRestored = (): void => {
+		this.#state = this.#init();
+		this.#start();
+	};
+
+	#state: GLState | undefined;
+	#cssWidth = 0;
+	#cssHeight = 0;
 	#rafId: number | undefined;
 
-	public constructor({ container, canvas, fragmentNode }: RendererInit) {
-		this.#scene = new Scene();
+	public constructor(init: RendererInit) {
+		this.#canvas = init.canvas;
+		this.#fragmentSource = init.fragmentSource;
+		this.#maxPixelRatio = init.maxPixelRatio ?? 1;
 
-		this.#camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-		this.#camera.position.z = 1;
-		this.#camera.lookAt(0, 0, 0);
-
-		const rendererOptions = {
-			canvas,
-			antialias: true,
-			alpha: false,
-			depth: false,
-			powerPreference: "high-performance" as const,
-		};
-
-		if (navigator.gpu) {
-			this.#renderer = new WebGPURenderer(rendererOptions);
-		} else {
-			this.#renderer = new WebGLRenderer(rendererOptions);
-		}
-
-		this.#renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-		this.#renderer.outputColorSpace = SRGBColorSpace;
-
-		const material = new MeshBasicNodeMaterial({ fragmentNode });
-		const geometry = new PlaneGeometry(2, 2);
-
-		this.#mesh = new Mesh(geometry, material);
-		this.#scene.add(this.#mesh);
+		const { width, height } = init.container.getBoundingClientRect();
+		this.#cssWidth = width;
+		this.#cssHeight = height;
 
 		this.#resizeObserver = new ResizeObserver(([entry]) => {
-			const { width, height } = entry.contentRect;
-
-			this.#updateSize(Math.round(width), Math.round(height));
+			this.#cssWidth = entry.contentRect.width;
+			this.#cssHeight = entry.contentRect.height;
 		});
 
-		this.#resizeObserver.observe(container);
+		this.#resizeObserver.observe(init.container);
 
-		const { width, height } = container.getBoundingClientRect();
-		this.#updateSize(Math.round(width), Math.round(height));
+		init.canvas.addEventListener("webglcontextlost", this.#onContextLost);
+		init.canvas.addEventListener("webglcontextrestored", this.#onContextRestored);
 
-		this.#render();
-		this.#raf();
+		this.#state = this.#init();
+		this.#start();
 	}
 
 	public dispose(): void {
+		this.#stop();
 		this.#resizeObserver.disconnect();
 
-		if (this.#rafId) {
-			cancelAnimationFrame(this.#rafId);
-			this.#rafId = undefined;
-		}
+		this.#canvas.removeEventListener("webglcontextlost", this.#onContextLost);
+		this.#canvas.removeEventListener("webglcontextrestored", this.#onContextRestored);
 
-		this.#mesh.geometry.dispose();
-
-		if (this.#mesh.material instanceof Material) {
-			this.#mesh.material.dispose();
-		}
-
-		this.#scene.remove(this.#mesh);
-		this.#renderer.dispose();
-	}
-
-	#updateSize(width: number, height: number): void {
-		if (width === this.#width && height === this.#height) {
-			return;
-		}
-
-		const now = performance.now();
-		if (now - this.#lastRenderTime < Renderer.#MIN_FRAME_TIME) {
-			return;
-		}
-
-		this.#width = width;
-		this.#height = height;
-		this.#lastRenderTime = now;
-
-		this.#renderer.setSize(width, height, false);
-
-		const aspectRatio = width / height;
-		const adjustedWidth = aspectRatio * 2;
-
-		this.#camera.left = -adjustedWidth / 2;
-		this.#camera.right = adjustedWidth / 2;
-		this.#camera.updateProjectionMatrix();
-
-		this.#mesh.scale.set(adjustedWidth, 2, 1);
-		this.#render();
-	}
-
-	#render(): void {
-		if (this.#renderer instanceof WebGPURenderer) {
-			this.#renderer.renderAsync(this.#scene, this.#camera);
-		} else {
-			this.#renderer.render(this.#scene, this.#camera);
+		if (this.#state) {
+			this.#state.gl.deleteProgram(this.#state.program);
+			this.#state = undefined;
 		}
 	}
 
-	#raf(): void {
-		if (this.#rafId) return;
+	#init(): GLState | undefined {
+		const gl = this.#canvas.getContext("webgl2", {
+			alpha: false,
+			antialias: false,
+			depth: false,
+			stencil: false,
+			premultipliedAlpha: false,
+			preserveDrawingBuffer: false,
+		});
 
-		const frame = () => {
+		if (!gl) {
+			console.warn("WebGL2 is not available; skipping background shader.");
+			return undefined;
+		}
+
+		const program = createProgram(gl, VERTEX_SOURCE, this.#fragmentSource);
+		if (!program) return undefined;
+
+		gl.useProgram(program);
+
+		return {
+			gl,
+			program,
+			resolutionLocation: gl.getUniformLocation(program, "u_resolution"),
+			timeLocation: gl.getUniformLocation(program, "u_time"),
+		};
+	}
+
+	#start(): void {
+		if (this.#rafId !== undefined || !this.#state) return;
+
+		const frame = (now: number) => {
 			this.#rafId = requestAnimationFrame(frame);
-			this.#render();
+			this.#render(now);
 		};
 
-		frame();
+		this.#rafId = requestAnimationFrame(frame);
 	}
+
+	#stop(): void {
+		if (this.#rafId === undefined) return;
+
+		cancelAnimationFrame(this.#rafId);
+		this.#rafId = undefined;
+	}
+
+	#render(now: number): void {
+		if (!this.#state) return;
+
+		const { gl, resolutionLocation, timeLocation } = this.#state;
+
+		const pixelRatio = Math.min(devicePixelRatio, this.#maxPixelRatio);
+
+		const width = Math.max(1, Math.round(this.#cssWidth * pixelRatio));
+		const height = Math.max(1, Math.round(this.#cssHeight * pixelRatio));
+
+		if (this.#canvas.width !== width || this.#canvas.height !== height) {
+			this.#canvas.width = width;
+			this.#canvas.height = height;
+
+			gl.viewport(0, 0, width, height);
+		}
+
+		gl.uniform2f(resolutionLocation, width, height);
+		gl.uniform1f(timeLocation, (now - this.#startTime) / 1000);
+		gl.drawArrays(gl.TRIANGLES, 0, 3);
+	}
+}
+
+function createProgram(
+	gl: WebGL2RenderingContext,
+	vertexSource: string,
+	fragmentSource: string,
+): WebGLProgram | undefined {
+	const vertexShader = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
+	const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
+
+	const program = gl.createProgram();
+
+	gl.attachShader(program, vertexShader);
+	gl.attachShader(program, fragmentShader);
+	gl.linkProgram(program);
+
+	const linked = gl.getProgramParameter(program, gl.LINK_STATUS) as boolean;
+
+	if (!linked) {
+		console.error(
+			"Shader program failed to link:",
+			gl.getProgramInfoLog(program),
+			gl.getShaderInfoLog(vertexShader),
+			gl.getShaderInfoLog(fragmentShader),
+		);
+	}
+
+	gl.deleteShader(vertexShader);
+	gl.deleteShader(fragmentShader);
+
+	if (!linked) {
+		gl.deleteProgram(program);
+		return undefined;
+	}
+
+	return program;
+}
+
+function compileShader(gl: WebGL2RenderingContext, type: GLenum, source: string): WebGLShader {
+	const shader = gl.createShader(type)!;
+
+	gl.shaderSource(shader, source);
+	gl.compileShader(shader);
+
+	return shader;
 }
