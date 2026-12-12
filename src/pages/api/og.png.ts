@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { ImageResponse } from "takumi-js/response";
-import OgTemplate from "../../components/OgTemplate.jsx";
+import OgTemplate from "../../components/OgTemplate";
 
 export const prerender = false;
 

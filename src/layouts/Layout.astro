@@ -1,7 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import Canvas from "../components/Canvas.tsx";
+import Canvas from "../components/Canvas.astro";
 import "../app.css";
 
 export interface Props {
@@ -53,7 +53,7 @@ const seoImage = baseUrl + (seo.image ?? "/og-default.jpg");
 	</head>
 
 	<body class="bg-neutral-950 text-white font-sans">
-		<Canvas client:load transition:persist />
+		<Canvas />
 
 		<main class="flex flex-col">
 			<slot />

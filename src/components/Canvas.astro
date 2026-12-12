@@ -1,0 +1,22 @@
+<div
+	class="fixed inset-0 -z-20 size-full overflow-clip opacity-0 transition-opacity duration-750 ease-in-out"
+	data-background
+	transition:persist
+>
+	<canvas class="absolute top-0 left-0 size-full"></canvas>
+</div>
+
+<script>
+	import { Renderer } from "../lib/renderer";
+	import fragmentSource from "../lib/shader.glsl?raw";
+
+	const container = document.querySelector<HTMLElement>("[data-background]");
+	const canvas = container?.querySelector("canvas");
+
+	if (container && canvas) {
+		new Renderer({ container, canvas, fragmentSource });
+
+		// Wait a frame so the opacity-0 state is painted and the fade runs.
+		requestAnimationFrame(() => container.classList.replace("opacity-0", "opacity-100"));
+	}
+</script>

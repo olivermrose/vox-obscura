@@ -1,11 +1,9 @@
 import fs from "node:fs/promises";
 import cloudflare from "@astrojs/cloudflare";
-import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
-	integrations: [react()],
 	adapter: cloudflare(),
 	fonts: [
 		{
