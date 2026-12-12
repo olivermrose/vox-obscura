@@ -10,7 +10,7 @@
 		"build": "astro build",
 		"preview": "astro preview",
 		"astro": "astro",
-		"generate-types": "wrangler types"
+		"deploy": "cf deploy"
 	},
 	"prettier": {
 		"tabWidth": 4,
@@ -41,12 +41,14 @@
 	},
 	"devDependencies": {
 		"@antfu/eslint-config": "^10.0.0",
+		"@cloudflare/vite-plugin": "^2.0.3",
 		"@tailwindcss/typography": "^0.5.20",
 		"@types/node": "^26.6.12",
 		"@types/three": "^0.187.0",
 		"@typescript-eslint/eslint-plugin": "^8.75.0",
 		"@typescript-eslint/parser": "^8.75.0",
 		"astro-eslint-parser": "^3.2.0",
+		"cf": "^1.1.0",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-astro": "^3.2.3",

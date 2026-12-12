@@ -60,6 +60,9 @@ importers:
       '@antfu/eslint-config':
         specifier: ^10.0.0
         version: 10.0.0(@typescript-eslint/typescript-estree@8.75.0(typescript@7.0.2))(@typescript-eslint/utils@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@7.0.2))(@vue/compiler-sfc@3.5.30)(astro-eslint-parser@3.2.0)(eslint-plugin-astro@3.2.3(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0))(typescript@7.0.2))(eslint@10.17.0(jiti@2.7.0)))(eslint@10.17.0(jiti@2.7.0))(prettier-plugin-astro@1.1.2(prettier@3.10.2))(ts-declaration-location@1.0.7(typescript@7.0.2))(typescript@7.0.2)
+      '@cloudflare/vite-plugin':
+        specifier: ^2.0.3
+        version: 2.0.3(@types/node@26.6.12)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(workerd@1.20261208.1)
       '@tailwindcss/typography':
         specifier: ^0.5.20
         version: 0.5.20(tailwindcss@4.3.5)
@@ -78,6 +81,9 @@ importers:
       astro-eslint-parser:
         specifier: ^3.2.0
         version: 3.2.0
+      cf:
+        specifier: ^1.1.0
+        version: 1.1.0(@types/node@26.6.12)
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -1967,6 +1973,11 @@ packages:
 
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
+
+  cf@1.1.0:
+    resolution: {integrity: sha512-c271h/ZYq/icFbb2SieCNHlY17VQWrMXHntX8lYyMTvGpL04E6MS29wRGYoq4Jm1VObW/xFMGM18a9Yp+MIgQA==}
+    engines: {node: ^22.23.0 || ^24.22.0 || ^26.12.0}
+    hasBin: true
 
   chalk@5.3.0:
     resolution: {integrity: sha512-dLitG79d+GV1Nb/VYcCDFivJeK1hiukt9QjRNVOsUtTy1rR1YJsmpGGTZ3qJos+uw7WmWF4wUwBd9jxjocFC2w==}
@@ -5528,6 +5539,18 @@ snapshots:
   caniuse-lite@1.0.30001833: {}
 
   ccount@2.0.1: {}
+
+  cf@1.1.0(@types/node@26.6.12):
+    dependencies:
+      '@cloudflare/build-output-utils': 1.0.2
+      '@cloudflare/config': 1.1.1
+      '@cloudflare/runtime-types': 1.0.3(@types/node@26.6.12)
+      miniflare: 5.20261208.1(@types/node@26.6.12)
+    transitivePeerDependencies:
+      - '@types/node'
+      - bufferutil
+      - kerberos
+      - utf-8-validate
 
   chalk@5.3.0: {}
 
