@@ -4,6 +4,7 @@ import Audio from "../../components/Audio.astro";
 import Navigation from "../../components/Navigation.astro";
 import Layout from "../../layouts/Layout.astro";
 import { dictionary } from "../../lib/dictionary";
+import { romanNumerals } from "../../lib/util";
 
 export function getStaticPaths() {
 	return Object.values(dictionary.chapters).reduce<GetStaticPathsResult>(
@@ -22,13 +23,17 @@ export function getStaticPaths() {
 
 const { chapter, word } = Astro.params;
 
-const chapterWords = dictionary.chapters[chapter as string].words;
+const chapterData = dictionary.chapters[chapter as string];
+const chapterWords = chapterData.words;
 
 const currentWord = dictionary.get(word as string);
 const currentIdx = chapterWords.indexOf(currentWord);
 
 const prev = chapterWords.at(currentIdx - 1)!;
 const next = chapterWords.at(currentIdx + 1) ?? chapterWords[0];
+
+// Long definitions step down a size so the word stays the exhibit.
+const long = currentWord.definition.length > 260;
 
 const types: Record<number, string> = {
 	1: "n.",
@@ -40,6 +45,7 @@ const types: Record<number, string> = {
 
 <Layout
 	title={currentWord.name}
+	shroud={0.35}
 	seo={{
 		description: currentWord.definition,
 		path: `/${chapter}/${word}`,
@@ -48,55 +54,71 @@ const types: Record<number, string> = {
 >
 	<Navigation current={chapter as string} />
 
-	<div
-		class="fixed top-1/2 -z-10 hidden w-full -translate-y-1/2 items-center justify-between font-mono text-xs text-neutral-300 *:opacity-0 md:flex"
-	>
-		<span class="tag ml-2 rotate-180 [writing-mode:vertical-lr]">
-			{dictionary.chapters[chapter!].name}
+	<div class="top-1/2 w-full justify-between text-bone/60 mono-tag pointer-events-none fixed -z-10 hidden -translate-y-1/2 items-center md:flex">
+		<span class="ml-3 rotate-180 [writing-mode:vertical-lr]">
+			&lbrace;{romanNumerals[chapterData.id]}&rbrace; {chapterData.name}
 		</span>
 
-		<span class="tag mr-2 [writing-mode:vertical-rl]">Vox Obscura</span>
+		<span class="mr-3 [writing-mode:vertical-rl]">Vox Obscura</span>
 	</div>
 
-	<div class="mx-auto flex h-svh max-w-3xl flex-col items-center justify-center px-4">
-		<dl class="prose prose-neutral prose-invert max-w-[inherit] *:opacity-0">
-			<dt class="part">
+	<article class="flex-col px-5 pt-28 pb-10 mx-auto min-h-svh w-full max-w-5xl justify-center flex md:px-16">
+		<dl>
+			<dt>
 				<dfn class="not-italic">
-					<h1 class="mb-0">{currentWord.name}</h1>
+					<h1
+						class="text-[clamp(3.75rem,11vw,9.5rem)] text-balance leading-[0.92] tracking-tight"
+						data-tune="scramble"
+						data-tune-on="load"
+						data-tune-duration="1.8"
+					>
+						{currentWord.name}
+					</h1>
 				</dfn>
 			</dt>
 
-			<dd class="part pl-0">
-				<p>
-					<span class="italic">{types[currentWord.type]}</span>
-					{" "}
-					<Fragment set:html={currentWord.definition} />
-				</p>
+			<dd
+				class:list={[
+					"mt-8 leading-snug text-pretty md:mt-10 md:ml-[12%]",
+					long
+						? "max-w-[46ch] text-xl md:text-[1.625rem]"
+						: "max-w-[36ch] text-2xl md:text-[2.125rem]",
+				]}
+				data-tune="fade"
+				data-tune-on="load"
+				data-tune-delay="0.9"
+			>
+				<i class="text-ash">{types[currentWord.type]}</i>{" "}
+				<Fragment set:html={currentWord.definition} />
 			</dd>
 
-			<dd class="part pl-0 text-sm text-neutral-400">
+			<dd
+				class="mt-8 max-w-[60ch] text-base text-ash leading-relaxed md:ml-[12%] md:text-lg"
+				data-tune="fade"
+				data-tune-on="load"
+				data-tune-delay="1.4"
+			>
 				<p set:html={currentWord.etymology} />
 			</dd>
 		</dl>
 
-		{currentWord.audio && <Audio slug={currentWord.slug} />}
+		<div class="md:ml-[12%]" data-tune="fade" data-tune-on="load" data-tune-delay="1.7">
+			{currentWord.audio && <Audio slug={currentWord.slug} />}
 
-		<div class="part my-6 h-px w-full bg-neutral-100/10 opacity-0" role="separator"></div>
+			<nav
+				class="mt-10 gap-x-6 pt-5 w-full justify-between border-t border-bone/15 flex items-baseline"
+				aria-label="Neighbouring words"
+			>
+				<a class="group" href={prev.slug} rel="prev">
+					<span class="mono-tag">&lt;[</span>
+					<span class="text-lg ml-1">{prev.name}</span>
+				</a>
 
-		<nav class="part flex w-full justify-between font-mono text-sm opacity-0">
-			<a href={prev.slug}>&lt;[ {prev.name}</a>
-			<a href={next.slug}>{next.name} ]&gt;</a>
-		</nav>
-	</div>
+				<a class="text-right group" href={next.slug} rel="next">
+					<span class="text-lg mr-1">{next.name}</span>
+					<span class="mono-tag">]&gt;</span>
+				</a>
+			</nav>
+		</div>
+	</article>
 </Layout>
-
-<script>
-	import { animate, stagger } from "motion";
-
-	document.addEventListener("astro:page-load", () => {
-		animate([
-			[".part", { opacity: 1 }, { delay: stagger(0.15), duration: 1.25 }],
-			[".tag", { opacity: 1 }, { duration: 1, at: "-0.75" }],
-		]);
-	});
-</script>

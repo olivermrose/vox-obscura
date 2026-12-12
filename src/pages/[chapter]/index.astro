@@ -12,6 +12,15 @@ export function getStaticPaths(): GetStaticPathsResult {
 }
 
 const chapter = dictionary.chapters[Astro.params.chapter!];
+
+const types: Record<number, string> = {
+	1: "n.",
+	2: "adj.",
+	3: "v.",
+	4: "v. intr.",
+};
+
+const plain = (html: string) => html.replace(/<[^>]+>/g, "");
 ---
 
 <Layout
@@ -24,123 +33,154 @@ const chapter = dictionary.chapters[Astro.params.chapter!];
 >
 	<Navigation current={chapter.slug} />
 
-	<div id="intro" class="h-[500svh] px-6">
-		<div class="ch-intro sticky top-0 flex h-lvh items-center justify-center">
-			<div class="*:overflow-hidden">
-				<div>
-					<span class="ch-number inline-block font-serif text-2xl tracking-wide">
-						{romanNumerals[chapter.id]}
-					</span>
-				</div>
+	<div class="top-1/2 w-full justify-between text-bone/60 mono-tag pointer-events-none fixed -z-10 hidden -translate-y-1/2 items-center md:flex">
+		<span class="ml-3 rotate-180 [writing-mode:vertical-lr]">
+			&lbrace;{romanNumerals[chapter.id]}&rbrace; {chapter.name}
+		</span>
 
-				<div>
-					<h1 class="ch-title text-5xl font-black uppercase">{chapter.name}</h1>
-				</div>
+		<span class="mr-3 [writing-mode:vertical-rl]">Vox Obscura</span>
+	</div>
 
-				<div>
-					<h2 class="ch-description text-neutral-300">
-						{chapter.description}
-					</h2>
-				</div>
-			</div>
+	<div id="intro" class="px-5 h-[400svh] md:px-10">
+		<div class="flex-col top-0 h-lvh justify-center ch-intro sticky flex">
+			<h1
+				class="max-w-[14ch] text-[clamp(3rem,10vw,10rem)] text-balance leading-[0.9] tracking-tight"
+				data-tune="scramble"
+				data-tune-on="load"
+				data-tune-duration="2"
+			>
+				{chapter.name}
+			</h1>
+
+			<p
+				class="mt-6 max-w-[32ch] text-xl text-bone/80 italic md:mt-8 md:ml-[30vw] md:text-3xl"
+				data-tune="focus"
+				data-tune-on="load"
+				data-tune-delay="1.1"
+			>
+				{chapter.description}
+			</p>
 		</div>
 
-		<div id="quotes" class="sticky top-0 -mt-[100vh] flex h-lvh items-center justify-center">
-			<div class="flex flex-col gap-y-6 overflow-hidden">
-				{
-					chapter.quotes.map((quote) => (
-						<figure class="quote prose prose-neutral prose-invert font-serif opacity-0">
-							<blockquote class="text-neutral-300 not-italic">
-								<p
-									class:list={[
-										"text-justify before:hidden",
-										chapter.id < 2 && "whitespace-pre",
-									]}
-									set:html={quote.body}
-								/>
-							</blockquote>
+		<div id="quotes" class="mt-[-100lvh] top-0 h-lvh justify-center sticky flex items-center">
+			<div class="flex-col gap-y-10 max-h-[80lvh] overflow-hidden flex">
+				{chapter.quotes.map((quote) => (
+					<figure class="max-w-[62ch] opacity-0 quote">
+						<blockquote>
+							<p
+								class:list={[
+									"text-lg leading-relaxed text-bone/90 md:text-xl",
+									chapter.id < 2 ? "whitespace-pre-wrap" : "text-pretty",
+								]}
+								set:html={quote.body}
+							/>
+						</blockquote>
 
-							<figcaption>
-								&mdash; {quote.author}, <cite>{quote.source}</cite>
-							</figcaption>
-						</figure>
-					))
-				}
+						<figcaption class="mt-5 text-ash">
+							<span class="mono-tag">&mdash;</span> {quote.author},{" "}
+							<cite class="italic">{quote.source}</cite>
+						</figcaption>
+					</figure>
+				))}
 			</div>
 		</div>
 	</div>
 
-	<div id="words" class="grid-auto grid grid-cols-2 overflow-hidden">
-		{
-			chapter.words.map((word) => (
-				<a
-					class="grid-cell relative aspect-square p-4 wrap-break-word transition-colors duration-1000 hover:bg-black/50 hover:duration-0"
-					href={`/${word.chapter}/${word.slug}`}
-				>
-					<span class="text-3xl text-white">{word.name}</span>
-				</a>
-			))
-		}
-	</div>
+	<section class="px-5 pt-10 pb-40 relative md:px-10" aria-labelledby="words-heading">
+		<h2 id="words-heading" class="mb-10 justify-between text-ash mono-tag flex">
+			<span>
+				&lbrace;{romanNumerals[chapter.id]}&rbrace; {chapter.name}
+			</span>
+			<span>{chapter.words.length} words</span>
+		</h2>
+
+		<ol class="field leading-[1.05]" data-tune="fade">
+			{chapter.words.map((word, i) => (
+				<li class="inline">
+					<a
+						class:list={[
+							"word mr-[0.4em] inline-block text-[clamp(1.875rem,4.2vw,4rem)] tracking-[-0.015em] text-bone/85",
+							i % 3 === 1 && "italic",
+						]}
+						href={`/${word.chapter}/${word.slug}`}
+						data-type={types[word.type]}
+						data-definition={plain(word.definition)}
+					>
+						<sup class="align-[0.9em] text-ash mono-tag mr-1">
+							{String(i + 1).padStart(2, "0")}
+						</sup>
+
+						{word.name}
+					</a>
+				</li>
+			))}
+		</ol>
+	</section>
+
+	<p
+		class="px-5 pt-16 pb-6 bottom-0 z-40 bg-linear-to-t text-lg text-bone opacity-0 caption pointer-events-none fixed inset-x-0 hidden from-shroud via-shroud/80 to-transparent transition-opacity duration-300 md:block md:px-10"
+		aria-hidden="true"
+	>
+		<span class="max-w-[60ch] block">
+			<i class="text-ash type"></i> <span class="definition"></span>
+		</span>
+	</p>
 </Layout>
 
 <script>
 	import { animate, scroll } from "motion";
-	import { expoInOut } from "../../lib/util";
 
 	document.addEventListener("astro:page-load", () => {
-		const intro = document.getElementById("intro")!;
+		const intro = document.getElementById("intro");
 		if (!intro) return;
-
-		animate(
-			[
-				[".ch-title", { y: ["100%", 0] }, { ease: expoInOut }],
-				[".ch-number", { y: ["100%", 0] }, { at: "-0.8", ease: expoInOut }],
-				[".ch-description", { y: ["-100%", 0] }, { at: "-0.8", ease: expoInOut }],
-			],
-			{ duration: 1 },
-		);
 
 		scroll(
 			animate([
-				[".ch-intro", { opacity: 0 }],
-				[".quote", { opacity: [null, 1, 0] }, { duration: 1 }],
+				[".ch-intro", { opacity: [1, 0] }],
+				[".quote", { opacity: [0, 1, 1, 0] }, { duration: 1.5 }],
 			]),
 			{
 				target: intro,
 				offset: ["start start", "end end"],
 			},
 		);
+
+		const caption = document.querySelector<HTMLElement>(".caption");
+		if (!caption) return;
+
+		const type = caption.querySelector(".type")!;
+		const definition = caption.querySelector(".definition")!;
+
+		const show = (event: Event) => {
+			const word = event.currentTarget as HTMLElement;
+			type.textContent = word.dataset.type ?? "";
+			definition.textContent = word.dataset.definition ?? "";
+			caption.style.opacity = "1";
+		};
+
+		const hide = () => (caption.style.opacity = "0");
+
+		document.querySelectorAll<HTMLElement>(".field .word").forEach((word) => {
+			word.addEventListener("pointerenter", show);
+			word.addEventListener("focus", show);
+			word.addEventListener("pointerleave", hide);
+			word.addEventListener("blur", hide);
+		});
 	});
 </script>
 
 <style>
-	@media (width >= 640px) {
-		.grid-auto {
-			grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	@media (hover: hover) {
+		.field:has(.word:hover) .word:not(:hover) {
+			color: --alpha(var(--color-bone) / 35%);
+		}
+
+		.field .word:hover {
+			color: var(--color-bone);
 		}
 	}
 
-	.grid-cell::before,
-	.grid-cell::after {
-		content: "";
-		z-index: 1;
-		position: absolute;
-		background: var(--color-neutral-700);
-		inset-block-start: 0;
-		inset-inline-start: 0;
-		/* Avoid sub-pixel rendering */
-		will-change: transform;
-		transform: translateZ(0);
-	}
-
-	.grid-cell::before {
-		block-size: 100vh;
-		inline-size: 1px;
-	}
-
-	.grid-cell::after {
-		block-size: 1px;
-		inline-size: 100vw;
+	.word {
+		transition: color 400ms var(--ease-out-expo);
 	}
 </style>
