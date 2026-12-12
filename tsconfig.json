@@ -4,5 +4,6 @@
 		"jsx": "react-jsx",
 		"jsxImportSource": "react"
 	},
-	"include": ["./.cloudflare/types/index.d.ts"]
+	"include": [".astro/types.d.ts", "**/*", ".cloudflare/types/index.d.ts"],
+	"exclude": ["dist"]
 }
